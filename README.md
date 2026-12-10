@@ -72,8 +72,7 @@ filesystem and no capabilities.
 | `src/info.ts`, `src/docs.ts` | Name, chat word, theme, legal text; front-page text |
 | `src/schema.ts`, `drizzle/` | The bot's own tables and their migrations (the SDK keeps and migrates its own) |
 | `src/overlay.ts` | The overlay's size and help text |
-| `web/src/pages/` | The site (Astro, built to static files the bot serves): front page, terms, privacy, installed, control, overlay |
-| `web/src/theme/` | Layout, control page and styles; a bot's `theme` in `src/info.ts` sets its colours, fonts and icon |
+| `web/src/pages/` | The site (Astro, built to static files the bot serves): front page, terms, privacy, installed, control, overlay. The pages are thin: layout, control page, legal text and styles come from the SDK's site pages (its `docs/site.md`); `theme` and `site` in `src/info.ts` set the bot's colours, fonts, icon and your own links |
 | `test/` | Tests |
 | `scripts/checks.sh` | Every check CI runs |
 | `scripts/new-bot.sh` | Names a fresh copy of the template |
@@ -121,4 +120,6 @@ Everything is off until you point it somewhere, and nothing here is tied to one 
   Keep tip handlers synchronous unless they must wait on something.
 - **Names.** Only show viewers' names through `asUsername` (the example's `shownName`), and leave out viewers the
   streamer blocked (`rt.store.blocks`).
-- **Behind a proxy.** Give the bot a `clientIp` function so its rate limits count visitors, not the proxy.
+- **Behind a proxy.** Give the bot a `clientIp` function so its rate limits count visitors, not the proxy: without
+  one, every visitor shares the proxy's one budget and a handful of open overlays use it up. Behind CloudFront, the
+  SDK has one ready (`visitorIp` from its `/cloudfront`, see its `docs/site.md`).

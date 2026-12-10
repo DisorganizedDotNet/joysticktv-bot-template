@@ -1,10 +1,10 @@
 ---
 // The streamer's control page. The SDK's part (settings, pause, blocked viewers, links, the control link) comes with
 // ControlPage. Anything the bot adds to it (a list of its own things to manage, say) goes inside it as panels,
-// running the bot's own control actions with controlClient() from ../theme/theme.
-import ControlPage from "../theme/ControlPage.astro";
+// running the bot's own control actions with controlClient() from the SDK's site/theme.
+import ControlPage from "@disorganizeddotnet/joysticktv-bot-sdk/site/ControlPage.astro";
 import { CONTROL_COMMAND } from "../../../src/commands";
-import { info, theme } from "../../../src/info";
+import { info, site, theme } from "../../../src/info";
 ---
 
-<ControlPage info={info} theme={theme} controlCommand={CONTROL_COMMAND} />
+<ControlPage info={info} theme={theme} site={site} controlCommand={CONTROL_COMMAND} />

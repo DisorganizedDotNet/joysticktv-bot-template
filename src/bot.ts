@@ -124,8 +124,9 @@ export function makeBot(opts: BotOptions = {}) {
       about: () => "Say hi with !example hi and see who has said it most with !example board.",
       overlayUrl,
       overlaySize: OVERLAY_SIZE,
-      // Behind a reverse proxy or CDN, give `clientIp` (see the SDK) so the rate limit counts visitors, not the proxy:
-      // without it every visitor shares the proxy's one budget, and a handful of open overlays use it up.
+      // Behind a reverse proxy or CDN, give `clientIp` so the rate limit counts visitors, not the proxy: without it
+      // every visitor shares the proxy's one budget, and a handful of open overlays use it up. Behind CloudFront:
+      // `clientIp: visitorIp` from the SDK's /cloudfront, and `keepCloudFrontRangesFresh(bot.rt.log)` after start.
       // A bot that reads what viewers type after `!tip <amount>` sets `typedTipMessages: true` (Joystick's tip event
       // doesn't carry that text; the SDK pairs it from the viewer's chat line).
       onTip: (ctx, tip) => {

@@ -1,12 +1,13 @@
 ---
-import Installed from "../theme/Installed.astro";
+import Installed from "@disorganizeddotnet/joysticktv-bot-sdk/site/Installed.astro";
 import { CONTROL_COMMAND, CONTROL_PAGE } from "../../../src/commands";
-import { info, theme } from "../../../src/info";
+import { info, site, theme } from "../../../src/info";
 import { OVERLAY_LINK_HELP } from "../../../src/overlay";
 ---
 <Installed
   info={info}
   theme={theme}
+  site={site}
   tryCommand="!example hi"
   controlCommand={CONTROL_COMMAND}
   controlPage={CONTROL_PAGE}
