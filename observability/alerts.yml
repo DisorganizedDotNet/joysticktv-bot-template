@@ -1,0 +1,66 @@
+# Alerting rules for a bot built on joysticktv-bot-sdk, in Prometheus's rule format. Prometheus, Grafana (Mimir or
+# Grafana Cloud: import them, or copy the queries into Grafana-managed rules), VictoriaMetrics and Thanos read this
+# file as it is. They use the SDK's OpenTelemetry metrics (src/telemetry.ts sends them) under the names an OTLP
+# endpoint gives them in Prometheus: dots become underscores, counters end in _total, durations in _seconds.
+# Every series carries `bot` (the bot's slug), so one file covers any number of bots.
+#
+# Pair them with an uptime check on the bot's public /health from outside: these rules can't see a host that is
+# down or unreachable, only a bot that stopped reporting.
+groups:
+  - name: joystick-bot
+    rules:
+      - alert: BotNotReporting
+        # A bot that reported in the last half hour and has gone quiet for 3 minutes (it exports every minute).
+        expr: max by (bot) (last_over_time(joystick_installs[30m])) unless max by (bot) (last_over_time(joystick_installs[3m]))
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $labels.bot }} has stopped reporting"
+          description: "No metrics from the bot for 3 minutes: it has stopped, hung, or can't reach the telemetry endpoint."
+
+      - alert: BotNotConnectedToJoystick
+        expr: max by (bot) (joystick_installs) - max by (bot) (joystick_gateway_connected) > 0
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $labels.bot }}: {{ $value }} channel(s) not connected to Joystick"
+          description: "Chat, tips and commands in those channels go unanswered until the connection comes back."
+
+      - alert: BotHandlerErrors
+        expr: sum by (bot, handler) (increase(bot_handler_errors_total[10m])) > 0
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.bot }}: {{ $labels.handler }} is failing"
+          description: "{{ $value }} errors in 10 minutes. The log lines with level error say what failed."
+
+      - alert: BotEventsAbandoned
+        # Tips the bot gave up on after its retries: they were received but never handled.
+        expr: sum by (bot, type) (increase(bot_events_abandoned_total[30m])) > 0
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $labels.bot }} gave up on {{ $labels.type }} events"
+
+      - alert: BotMessagesDropped
+        expr: sum by (bot, reason) (increase(bot_outbox_dropped_total[15m])) > 0
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.bot }} dropped outgoing chat ({{ $labels.reason }})"
+
+      - alert: JoystickTokenRefreshFailing
+        expr: sum by (bot, result) (increase(joystick_token_refreshes_total{result!="ok"}[30m])) > 0
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.bot }}: Joystick token refresh {{ $labels.result }}"
+          description: "revoked: a streamer's install is gone. failed: Joystick refused or didn't answer; it is retried."
+
+      - alert: JoystickApiErrors
+        expr: sum by (bot, route) (increase(joystick_rest_duration_seconds_count{status=~"5.."}[10m])) > 2
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.bot }}: Joystick's API is failing ({{ $labels.route }})"
+
+      - alert: BotHandlersSlow
+        expr: histogram_quantile(0.95, sum by (bot, handler, le) (rate(bot_handler_duration_seconds_bucket[10m]))) > 2
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.bot }}: {{ $labels.handler }} takes {{ $value | humanizeDuration }} (95th percentile)"

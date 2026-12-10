@@ -69,6 +69,7 @@ jobs:
           persist-credentials: false
       - run: scripts/checks.sh workflows
       - run: scripts/checks.sh shell
+      - run: scripts/checks.sh alerts
 
   security:
     name: Secrets, dependencies, code scan
