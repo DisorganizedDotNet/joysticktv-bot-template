@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Example: a Joystick.tv bot built on the SDK.",
+  "license": "MIT",
   "scripts": {
     "start": "bun run src/index.ts",
     "dev": "ENABLE_TEST_ROUTES=true bun --watch src/index.ts & astro dev --root web; kill %1",
