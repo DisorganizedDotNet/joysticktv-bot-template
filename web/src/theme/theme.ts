@@ -27,15 +27,9 @@ export type { IconName };
 
 /**
  * The control page's secret. It lives in the address fragment (/control#k=<secret>), which browsers never send to
- * the server, so it can't end up in access logs. An old /control/<secret> link is moved into the fragment.
+ * the server, so it can't end up in access logs.
  */
-export const controlSecret = () => {
-  const fromHash = new URLSearchParams(location.hash.slice(1)).get("k");
-  if (fromHash) return fromHash;
-  const legacy = decodeURIComponent(location.pathname.split("/").filter(Boolean)[1] ?? "");
-  if (legacy) history.replaceState(null, "", `/control#k=${encodeURIComponent(legacy)}`);
-  return legacy;
-};
+export const controlSecret = () => new URLSearchParams(location.hash.slice(1)).get("k") ?? "";
 
 /** Control API calls put CONTROL_PATH in the URL and send the secret in this header (Eden treaty options). */
 export const CONTROL_PATH = "~";
