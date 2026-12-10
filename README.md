@@ -88,6 +88,25 @@ nothing changes under you until you change it. Dependabot proposes updates weekl
 CI installs the SDK with the workflow's own token (`packages: read`). If that install is refused, the token can't see
 the package: use a token with `read:packages` as a repository secret instead.
 
+## Observability
+
+Everything is off until you point it somewhere, and nothing here is tied to one vendor:
+
+- **Logs**: JSON lines on stdout, one per event, with `level` and `event`. Any log collector that reads a container's
+  output takes them. Every minute the bot logs a `bot.heartbeat` line with its counters. No line carries a username,
+  chat text, token or control secret.
+- **Metrics and traces**: set `OTEL_EXPORTER_OTLP_ENDPOINT` (and `OTEL_EXPORTER_OTLP_HEADERS` for a hosted backend)
+  and `src/telemetry.ts` sends them over OTLP: to an OpenTelemetry Collector, Grafana Cloud, Honeycomb, Datadog, New
+  Relic, or anything else that takes OTLP. What the SDK records is in its `docs/telemetry.md`.
+- **Alerts**: `observability/alerts.yml` holds Prometheus-format rules on those metrics: a bot that stops reporting,
+  channels not connected to Joystick, failing handlers, abandoned tips, dropped chat, token refresh failures,
+  Joystick API errors, slow handlers. Load it into Prometheus, Grafana or anything that reads that format;
+  `scripts/checks.sh alerts` validates it.
+- **Health**: `GET /health` answers `{"ok":true,...}`. Point an uptime monitor at it from outside, which catches what
+  the bot can't report itself (a host that's down, DNS, TLS). The image's `HEALTHCHECK` uses it too.
+- **Errors**: `onError` in `src/bot.ts` receives every error the SDK catches, already logged; send them to an error
+  tracker there.
+
 ## Things worth knowing
 
 - **Commands.** One word per bot, verbs after it. The bare word is `status` and is whispered to the asker; anything that

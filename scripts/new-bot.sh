@@ -27,7 +27,7 @@ grep -q '"name": "joysticktv-bot-example"' package.json || { echo "this copy has
 replace() { sed -i.bak "$1" "$2" && rm "$2.bak"; }
 replace "s/\"name\": \"joysticktv-bot-example\"/\"name\": \"joysticktv-bot-$slug\"/; s/\"description\": \"Example: /\"description\": \"$name: /" package.json
 replace "s/  name: \"Example\",/  name: \"$name\",/; s/  slug: \"example\",/  slug: \"$slug\",/; s/  command: \"example\",/  command: \"$command\",/; s/  emoji: \"👋\",/  emoji: \"$emoji\",/;" src/info.ts
-for f in src/bot.ts src/docs.ts src/info.ts src/settings.ts web/src/pages/installed.astro test/bot.test.ts; do
+for f in src/bot.ts src/docs.ts src/info.ts src/settings.ts web/src/pages/installed.astro test/bot.test.ts test/telemetry.test.ts; do
   replace "s/!example/!$command/g" "$f"
 done
 replace "1s/.*/# $name/" README.md

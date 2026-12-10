@@ -9,6 +9,7 @@
 #   sast         semgrep                               dockerfile   hadolint
 #   image        builds the image and starts it the way production runs it (needs GITHUB_PACKAGES_TOKEN, see README)
 #   image-scan   grype on the built image (high and up with a fix fail)
+#   alerts       promtool on observability/alerts.yml
 #
 # The scanners run from their publishers' images, pinned by digest: nothing is installed, and a new release can't change
 # what CI runs until the digest here changes. They get the repo read-only and, where they don't need it, no network.
@@ -22,6 +23,7 @@ ACTIONLINT=rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d352068
 ZIZMOR=ghcr.io/zizmorcore/zizmor:1.33.1@sha256:ecd3ffe6158de1322e05a044ed43749bee12b1dccb7e1a7859bc6ac4b2a1c516
 SEMGREP=semgrep/semgrep:1.188.0@sha256:6b9720fe4840fd9469f9189ce61a8cfa5ff6200c786e7ef5a822c3ec58f880c8
 HADOLINT=hadolint/hadolint:v2.15.1@sha256:32dac94127fd60b7b7e3fbfc65e1383b9b5e25c9bfd7b8536de7a539fe68a12d
+PROMETHEUS=prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
 GRYPE=anchore/grype:v0.122.1@sha256:661583704a253c0448ed63998b5ea2cd9d5a76ee71eedc4aed439b8ce3e93a1c
 # The bot is named once, in package.json ("joysticktv-bot-<slug>"); scripts/new-bot.sh sets it.
 NAME=$(sed -n 's/^  "name": "\(.*\)",$/\1/p' package.json)
@@ -108,6 +110,8 @@ check_sast() {
 
 check_dockerfile() { scan none "$HADOLINT" hadolint --failure-threshold warning Dockerfile; }
 
+check_alerts() { scan none --entrypoint promtool "$PROMETHEUS" check rules observability/alerts.yml; }
+
 # Builds the image and starts it the way production will run it (not root, read-only filesystem, no capabilities),
 # then waits for /health and the front page. The SDK comes from GitHub Packages, so the build needs a token that can
 # read packages: GITHUB_PACKAGES_TOKEN, handed to the build as a secret (it is not written into any layer of the image).
@@ -145,7 +149,7 @@ check_image_scan() {
 }
 
 [ $# -gt 0 ] || { sed -n '2,12p' "$0" >&2; exit 2; }
-[ "$1" = all ] && set -- tests typecheck migrations site audit secrets workflows shell sast dockerfile image image-scan
+[ "$1" = all ] && set -- tests typecheck migrations site audit secrets workflows shell alerts sast dockerfile image image-scan
 for check in "$@"; do
   echo "==== $check"
   case "$check" in
@@ -159,6 +163,7 @@ for check in "$@"; do
     shell) check_shell ;;
     sast) check_sast ;;
     dockerfile) check_dockerfile ;;
+    alerts) check_alerts ;;
     image) check_image ;;
     image-scan) check_image_scan ;;
     *) echo "unknown check: $check" >&2; exit 2 ;;

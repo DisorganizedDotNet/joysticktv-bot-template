@@ -7,6 +7,7 @@ import { info } from "./info";
 import { OVERLAY_LINK_HELP, OVERLAY_SIZE } from "./overlay";
 import { hellos, schema } from "./schema";
 import { settings } from "./settings";
+import { flushTelemetry } from "./telemetry";
 
 // Paths next to this file, whatever the folder is called (a URL's pathname would turn a space into "%20").
 const MIGRATIONS = `${import.meta.dir}/../drizzle`;
@@ -105,6 +106,11 @@ export function makeBot(opts: BotOptions = {}) {
           ctx.reply("👋 Hello counts cleared.");
         },
       },
+      // Every error the SDK catches, already logged (and recorded on its trace when telemetry is on). Send it to an
+      // error tracker here if you use one.
+      onError: () => {},
+      // Sends buffered traces and metrics before the process exits.
+      onShutdown: flushTelemetry,
       about: () => "Say hi with !example hi and see who has said it most with !example board.",
       overlayUrl,
       overlaySize: OVERLAY_SIZE,
