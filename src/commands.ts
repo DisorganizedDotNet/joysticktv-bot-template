@@ -23,5 +23,11 @@ export const commands = wordCommands(
   { bareId: "status", onUnmatched: "help" },
 );
 
+/**
+ * Where the control page is served: the page the control link opens. It is the name of its file in web/src/pages
+ * (control.astro), so renaming one means renaming the other.
+ */
+export const CONTROL_PAGE = "/control";
+
 /** What the streamer types to get their control link (the install and control pages say so). */
 export const CONTROL_COMMAND = commands.commands.control.trigger;

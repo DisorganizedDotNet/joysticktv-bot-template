@@ -19,7 +19,7 @@ interface Props {
   retention: string;
 }
 // Bump when the wording below changes.
-const EFFECTIVE = "December 9, 2026";
+const EFFECTIVE = "December 10, 2026";
 const { kind, info, theme, summary, gameThings, viewerData, publicInfo, retention } = Astro.props;
 const contact = info.contactEmail;
 ---
@@ -74,7 +74,7 @@ const contact = info.contactEmail;
         <ul>
           <li><strong>Viewers:</strong></li>
           {viewerData.map((d) => <li class="sub">{d}</li>)}
-          <li><strong>Streamers who install the bot:</strong> the access and refresh tokens Joystick issues to the bot and when they expire, the permissions you granted, your Joystick username (as your chat messages name you, so the operator can tell which channel a bug report or error is about; it's never written to logs), your control-page link, the bot's settings for your channel, and any viewers you blocked from the bot.</li>
+          <li><strong>Streamers who install the bot:</strong> the access and refresh tokens Joystick issues to the bot and when they expire, the permissions you granted, your Joystick username (as your chat messages name you, so the operator can tell which channel a bug report or error is about; it's never written to logs), your control-page link, the bot's settings for your channel, any viewers you blocked from the bot, and when each of your streams started and ended (so anything counted "per stream" can be).</li>
           <li><strong>Event IDs:</strong> the IDs of tips, chat messages and other stream events (follows, subscriptions, stream start and end) already handled, so none is handled twice. Only the ID is kept, never a message's text. They are deleted after a week.</li>
           <li><strong>Tips being handled:</strong> each tip (your Joystick username, the amount and the tip's message) is saved the moment it arrives and deleted as soon as the bot has counted it, normally within a second, so a restart can't lose one. A tip the bot could not count after several tries is kept for up to 30 days so the operator can look into it, then deleted.</li>
           <li><strong>Messages waiting to be sent:</strong> the chat messages and whispers the bot is about to send, which can name you, are saved until they go out (normally within seconds), so a restart can't lose them. Anything not sent within two minutes is never sent, and is removed from storage within the hour.</li>
@@ -91,13 +91,14 @@ const contact = info.contactEmail;
         <p>{publicInfo}</p>
 
         <h2>How it's used and shared</h2>
-        <p>Data is used only to run the game. It is not sold, rented or shared with anyone, except with Joystick.tv as part of operating the bot, or if required by law.</p>
+        <p>Data is used only to run the game. It is not sold, rented or shared with anyone, except with Joystick.tv as part of operating the bot, with the services the operator uses to run and watch over it (below), or if required by law.</p>
+        <p>To keep the bot running, the operator may send its technical records (logs, timings and error reports) to a hosted monitoring service. Those records carry channel ids, counts and error details. They never carry usernames, chat or tip text, tokens or control links.</p>
         <p>The bot's pages and overlays load their fonts from Google Fonts, so your browser asks Google's servers for them and Google sees your IP address and browser, as with any website you load something from. The bot sends Google nothing about you or the channel.</p>
 
         <h2>Where it's kept and for how long</h2>
         <ul>
           <li>Data is stored on a server run by the operator.</li>
-          <li>Streamer tokens are deleted when the streamer revokes the bot's access on Joystick.</li>
+          <li>Streamer tokens are deleted when the streamer revokes the bot's access on Joystick, and the control-page link stops working. The channel's settings, blocked list, streamer username and stream times are kept in case of a reinstall, and are deleted on request.</li>
           <li>{retention}</li>
         </ul>
 
