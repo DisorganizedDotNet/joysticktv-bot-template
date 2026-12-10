@@ -1,9 +1,17 @@
 # Weekly update pull requests for packages and CI actions. Each one runs all of CI before it can merge.
 # A release must be a week old before it's proposed: a hijacked release is usually pulled within days.
 version: 2
+# The SDK is on GitHub Packages, which wants a token for every install, even of a public package. The token is a
+# Dependabot secret that can only read packages.
+registries:
+  github-packages:
+    type: npm-registry
+    url: https://npm.pkg.github.com
+    token: ${{secrets.PACKAGES_READ_TOKEN}}
 updates:
   - package-ecosystem: bun
     directory: /
+    registries: [github-packages]
     schedule:
       interval: weekly
     cooldown:
