@@ -1,6 +1,6 @@
 ---
 import Installed from "../theme/Installed.astro";
-import { CONTROL_COMMAND } from "../../../src/commands";
+import { CONTROL_COMMAND, CONTROL_PAGE } from "../../../src/commands";
 import { info, theme } from "../../../src/info";
 import { OVERLAY_LINK_HELP } from "../../../src/overlay";
 ---
@@ -9,5 +9,6 @@ import { OVERLAY_LINK_HELP } from "../../../src/overlay";
   theme={theme}
   tryCommand="!example hi"
   controlCommand={CONTROL_COMMAND}
+  controlPage={CONTROL_PAGE}
   links={[{ label: "Top greeters overlay", path: "/overlay?channel={channel}", help: OVERLAY_LINK_HELP }]}
 />

@@ -89,9 +89,38 @@ test("help, and anything after !example that isn't a command, lists the commands
 });
 
 test("the streamer can pause and resume the bot from chat", () => {
-  t.chat("Host", "!example pause", { badges: ["streamer"] });
+  // "Host" is the channel's owner because Joystick names them as its streamer on every message, not by a badge.
+  t.chat("Host", "!example pause");
   t.chat("Kat", "!example hi");
-  t.chat("Host", "!example resume", { badges: ["streamer"] });
+  t.chat("Host", "!example resume");
   t.chat("ModSam", "!example pause", mod); // mods can't
   return Bun.sleep(5).then(() => expect(t.take()).toEqual(["👋 Paused.", "👋 Resumed."]));
+});
+
+test("a streamer visiting from another channel is a viewer here: Joystick's streamer badge isn't ownership", async () => {
+  const visitor = { badges: ["streamer"] }; // the message still names "Host" as this channel's streamer
+  t.chat("Visitor", "!example pause", visitor);
+  t.chat("Visitor", "!example reset", visitor);
+  t.chat("Visitor", "!example control", visitor);
+  await t.flush();
+  expect(t.take()).toEqual([]);
+  expect(t.bot.rt.store.channels.get(t.CHANNEL).paused).toBe(false);
+});
+
+test("the board is one query however many greeters there are, and still leaves blocked viewers out", () => {
+  for (let i = 0; i < 30; i++) t.chat(`Viewer${i}`, "!example hi");
+  t.take();
+  t.advance(30);
+  t.chat("Viewer3", "!example hi"); // 2 hellos: the top
+  t.bot.rt.store.blocks.add(t.CHANNEL, "viewer3");
+  const queries: string[] = [];
+  const client = t.bot.db.$client as unknown as { prepare: (sql: string) => unknown };
+  const prepare = client.prepare.bind(client);
+  client.prepare = (sql: string) => (queries.push(sql), prepare(sql));
+  const top = t.bot.board(t.CHANNEL).top;
+  client.prepare = prepare;
+  expect(top).toHaveLength(5);
+  expect(top.map((r) => r.username)).not.toContain("Viewer3");
+  expect(queries.filter((q) => q.includes("blocked_users")).length).toBe(1);
+  expect(queries.filter((q) => q.includes("hellos")).length).toBe(1);
 });
