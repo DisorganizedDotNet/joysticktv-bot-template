@@ -16,5 +16,5 @@
     "noImplicitOverride": true,
     "customConditions": ["bun"]
   },
-  "include": ["src", "test", "web/src/**/*.ts", "drizzle.config.ts"]
+  "include": ["src", "test", "drizzle.config.ts"]
 }
