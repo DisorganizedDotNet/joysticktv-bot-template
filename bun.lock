@@ -5,7 +5,7 @@
     "": {
       "name": "joysticktv-bot-example",
       "dependencies": {
-        "@disorganizeddotnet/joysticktv-bot-sdk": "0.1.5",
+        "@disorganizeddotnet/joysticktv-bot-sdk": "0.2.0",
         "@openfeature/server-sdk": "1.23.0",
         "@opentelemetry/api": "1.10.0",
         "@opentelemetry/context-async-hooks": "3.1.2",
@@ -101,7 +101,7 @@
 
     "@clack/prompts": ["@clack/prompts@1.9.0", "", { "dependencies": { "@clack/core": "1.6.0", "fast-string-width": "^3.0.2", "fast-wrap-ansi": "^0.2.0", "sisteransi": "^2.0.0" } }, "sha512-tEj8X2No2A1c9NDnZECxiiJ8TP3vmFlN9tLlLeSaMqVW4tUmVG2R4qpv/eP4zymWxnymYLkLcIYVV0VcWj3RCQ=="],
 
-    "@disorganizeddotnet/joysticktv-bot-sdk": ["@disorganizeddotnet/joysticktv-bot-sdk@0.1.5", "https://npm.pkg.github.com/download/@disorganizeddotnet/joysticktv-bot-sdk/0.1.5/07622f54bff7ab28805b3cc8b2f135e2ff140753", { "dependencies": { "@elysiajs/eden": "1.4.9" }, "peerDependencies": { "@openfeature/server-sdk": "^1.20.0", "@opentelemetry/api": "^1.9.0", "drizzle-orm": "^0.45.4", "elysia": "^1.4.19" } }, "sha512-SIA//VsAKwAw+OfSrKNDym/28cX6knmAORc5Fyv4PSLN2RX+IbUSMFjXuELW6AFOJ5GHbKMczkJLt7x/G2mUWA=="],
+    "@disorganizeddotnet/joysticktv-bot-sdk": ["@disorganizeddotnet/joysticktv-bot-sdk@0.2.0", "https://npm.pkg.github.com/download/@disorganizeddotnet/joysticktv-bot-sdk/0.2.0/be4db9f50d62aef7071cd4401b50393feb497d6c", { "dependencies": { "@elysiajs/eden": "1.4.9" }, "peerDependencies": { "@openfeature/server-sdk": "^1.20.0", "@opentelemetry/api": "^1.9.0", "drizzle-orm": "^0.45.4", "elysia": "^1.4.19" } }, "sha512-zXRryIa0gpc0BPJ7IVMZECwlwwVoHyEk9ITuhjF+BebnHzGmnXHMJY5kBKHUDkzutVz8j32TvYshw/Z1MQR4xg=="],
 
     "@drizzle-team/brocli": ["@drizzle-team/brocli@0.10.2", "", {}, "sha512-z33Il7l5dKjUgGULTqBsQBQwckHh5AbIuxhdsIxDDiZAzBOrZO6q9ogcWC65kU382AfynTfgNumVcNIjuIua6w=="],
 

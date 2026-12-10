@@ -6,8 +6,9 @@ working bot ("Example": viewers say hi, it counts the hellos and shows the top g
 around it: its own site and streamer control page, an OBS overlay, a database with migrations, tests, a container
 image, and CI.
 
-The SDK handles Joystick itself: installs and tokens, the live connection, chat and tips, the command grammar, spam
-limits, per-channel settings and the control page's API. What a bot adds is its own behaviour.
+The SDK handles Joystick itself: installs and tokens, the live connection, chat and tips, matching commands, spam
+limits, per-channel settings and the control API. What a bot adds is its own behaviour: its commands, what they do,
+and how its streamer reaches it.
 
 ## Start a bot
 
@@ -28,7 +29,7 @@ limits, per-channel settings and the control page's API. What a bot adds is its 
    `http://localhost:3000/callback` is easiest.
 
 4. Replace the example with your bot, keeping the shape:
-   - `src/commands.ts`: the chat commands, as data (`!<command> <verb>`)
+   - `src/commands.ts`: the chat commands, as data (here `!<command> <verb>`; any triggers work)
    - `src/settings.ts`: what the streamer can change on the control page
    - `src/schema.ts`: the bot's tables; then `bun run db:generate` writes the migration into `drizzle/`
    - `src/bot.ts`: the command and tip handlers, and any API the site or overlay needs
@@ -109,9 +110,12 @@ Everything is off until you point it somewhere, and nothing here is tied to one 
 
 ## Things worth knowing
 
-- **Commands.** One word per bot, verbs after it. The bare word is `status` and is whispered to the asker; anything that
-  changes what everyone sees replies in chat; leaderboards (`board`) go to chat. The SDK adds `help`, `control` and,
-  with an overlay, `overlay`. A viewer verb's `cooldown` is only a default the streamer can change.
+- **Commands.** The example uses one word with verbs after it (`wordCommands`); the SDK takes any triggers. Each
+  command says whether it answers in chat or by whisper. `help`, `overlay` and `control` are ordinary commands using
+  the SDK's helpers: rename or drop them. A viewer command's `cooldown` is only a default the streamer can change.
+- **Control.** `control` in `src/bot.ts`: the control page uses the web API, and the streamer can also type
+  `!example pause`, `!example resume`, `!example block <user>` or `!example set <setting> <value>`. Add the bot's own
+  actions there; a Discord bot can use the same API (see the SDK's `docs/control.md`).
 - **Tips.** A tip handler that doesn't return a promise runs in one transaction with the SDK's own bookkeeping: if any
   part fails, nothing is kept or said and the tip is run again, and a tip Joystick delivers twice is handled once.
   Keep tip handlers synchronous unless they must wait on something.

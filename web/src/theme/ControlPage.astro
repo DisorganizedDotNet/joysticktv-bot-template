@@ -7,17 +7,19 @@ import type { Theme } from "./theme";
 interface Props {
   info: BotInfo;
   theme: Theme;
+  /** The command that whispers the streamer their control link, e.g. "!hype control". */
+  controlCommand: string;
 }
-const { info, theme } = Astro.props;
+const { info, theme, controlCommand } = Astro.props;
 ---
 
 <Layout info={info} theme={theme} title="Control" noindex>
   <!-- The control client puts this icon in its header. -->
   <template id="bot-icon"><BotIcon theme={theme} /></template>
-  <div id="control-root" data-command={info.command}>
+  <div id="control-root" data-control-command={controlCommand}>
     <p class="muted" id="loading">Loading…</p>
   </div>
-  <!-- Bot-specific sections (their scripts read the secret from the address with controlSecret()). -->
+  <!-- Bot-specific sections (their scripts use controlClient() from ./theme for the bot's own actions). -->
   <slot />
 </Layout>
 

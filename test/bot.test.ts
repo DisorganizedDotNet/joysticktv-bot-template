@@ -10,7 +10,7 @@ beforeEach(() => {
   t.install();
 });
 const mod = { badges: ["mod"] };
-const control = () => t.api.api.control({ secret: t.secret() });
+const set = (values: Record<string, unknown>) => t.control().run("settings.set", { values });
 
 test("status is whispered to the asker (falls back to chat without the whisper permission)", () => {
   t.chat("Kat", "!example");
@@ -32,10 +32,10 @@ test("hi greets the viewer and counts their hellos", () => {
 });
 
 test("the greeting is the streamer's, and must name the viewer", async () => {
-  expect((await control().settings.put({ values: { greeting: "Yo {user} ({count})" } })).status).toBe(200);
+  expect((await set({ greeting: "Yo {user} ({count})" })).ok).toBe(true);
   t.chat("Kat", "!example hi");
   expect(t.take()).toEqual(["Yo Kat (1)"]);
-  expect((await control().settings.put({ values: { greeting: "hello" } })).status).toBe(400);
+  expect(await set({ greeting: "hello" })).toMatchObject({ ok: false, code: "bad_arguments" });
 });
 
 test("board lists the most hellos first; mods can reset", () => {
@@ -59,7 +59,7 @@ test("board lists the most hellos first; mods can reset", () => {
 test("tips are thanked unless the streamer turns it off", async () => {
   t.tip("Bob", 50);
   expect(t.take()).toEqual(["👋 Thank you Bob! (50 tokens)"]);
-  await control().settings.put({ values: { thankTips: false } });
+  await set({ thankTips: false });
   t.tip("Bob", 50);
   expect(t.take()).toEqual([]);
 });
@@ -67,7 +67,7 @@ test("tips are thanked unless the streamer turns it off", async () => {
 test("the overlay API: top greeters and the streamer's colour; nothing for an unknown channel", async () => {
   t.chat("Kat", "!example hi");
   t.take();
-  await control().settings.put({ values: { overlayColor: "#FF0000", overlayRows: 1 } });
+  await set({ overlayColor: "#FF0000", overlayRows: 1 });
   const get = async (channel: string) => (await t.bot.app.handle(new Request(`http://localhost/api/board?channel=${channel}`))).json();
   expect(await get(t.CHANNEL)).toEqual({ channel: t.CHANNEL, top: [{ username: "Kat", count: 1 }], color: "#ff0000" });
   expect(await get("nobody")).toEqual({ channel: null, top: [], color: null });
@@ -78,4 +78,20 @@ test("a blocked viewer is never named", () => {
   t.take();
   t.bot.rt.store.blocks.add(t.CHANNEL, "Kat");
   expect(t.bot.board(t.CHANNEL).top).toEqual([]);
+});
+
+test("help, and anything after !example that isn't a command, lists the commands", () => {
+  t.chat("Kat", "!example help");
+  expect(t.take()[0]).toStartWith("👋 Say hi with !example hi");
+  t.advance(30);
+  t.chat("Kat", "!example dance");
+  expect(t.take()[0]).toContain("!example board");
+});
+
+test("the streamer can pause and resume the bot from chat", () => {
+  t.chat("Host", "!example pause", { badges: ["streamer"] });
+  t.chat("Kat", "!example hi");
+  t.chat("Host", "!example resume", { badges: ["streamer"] });
+  t.chat("ModSam", "!example pause", mod); // mods can't
+  return Bun.sleep(5).then(() => expect(t.take()).toEqual(["👋 Paused.", "👋 Resumed."]));
 });
