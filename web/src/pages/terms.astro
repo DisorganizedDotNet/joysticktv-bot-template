@@ -1,5 +1,5 @@
 ---
-import Legal from "../theme/Legal.astro";
-import { info, legal, theme } from "../../../src/info";
+import Legal from "@disorganizeddotnet/joysticktv-bot-sdk/site/Legal.astro";
+import { info, legal, site, theme } from "../../../src/info";
 ---
-<Legal kind="terms" info={info} theme={theme} {...legal} />
+<Legal kind="terms" info={info} theme={theme} site={site} {...legal} />

@@ -1,10 +1,10 @@
 ---
-import BotLanding from "../theme/BotLanding.astro";
+import BotLanding from "@disorganizeddotnet/joysticktv-bot-sdk/site/BotLanding.astro";
 import { docs } from "../../../src/docs";
-import { info, theme } from "../../../src/info";
+import { info, site, theme } from "../../../src/info";
 ---
 
-<BotLanding info={info} theme={theme} docs={docs} lede="A friendly hello for every viewer, a running count, and a top-greeters board on stream.">
+<BotLanding info={info} theme={theme} site={site} docs={docs} lede="A friendly hello for every viewer, a running count, and a top-greeters board on stream.">
   <h2 class="section-title">You stay in charge</h2>
   <div class="panel">
     <p>On your private control page you write the greeting, choose whether tips get a thank-you, and set the overlay's size and colour.</p>

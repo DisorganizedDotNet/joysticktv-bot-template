@@ -1,4 +1,4 @@
-import type { Theme } from "../web/src/theme/theme.ts";
+import type { Site, Theme } from "@disorganizeddotnet/joysticktv-bot-sdk/site/theme";
 import type { BotInfo } from "@disorganizeddotnet/joysticktv-bot-sdk/types";
 
 // Who the bot is. scripts/new-bot.sh fills in the name, slug and emoji (and the chat word in commands.ts); the operator and contact are you (they
@@ -11,7 +11,11 @@ export const info: BotInfo = {
   contactEmail: "you@example.com",
 };
 
-// The bot's look on its site: the shared theme in web/src/theme takes these as its colours, fonts and icon.
+// Your own additions around the bot's pages, all optional: links to your other sites in the header (`nav`), the footer
+// (`foot`) and next to the install button (`hero`), and a tip jar on the front page (`tipJar: { handle }`).
+export const site: Site = {};
+
+// The bot's look on its site: the SDK's site pages take these as its colours, fonts and icon.
 export const theme: Theme = {
   bg: "#0b0f14",
   panel: "#141b24",
