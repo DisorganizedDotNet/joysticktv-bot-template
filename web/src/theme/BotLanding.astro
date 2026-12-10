@@ -14,6 +14,8 @@ interface Props {
   lede?: string;
 }
 const { info, theme, docs, lede = docs.tagline } = Astro.props;
+const WHO = { everyone: "Everyone", subscribers: "Subscribers", mods: "Streamer & mods", streamer: "Streamer" } as const;
+const REPLY = { chat: "Chat", whisper: "Whisper" } as const;
 ---
 
 <Layout info={info} theme={theme} wide>
@@ -54,8 +56,8 @@ const { info, theme, docs, lede = docs.tagline } = Astro.props;
         {docs.commands.map((c) => (
           <tr>
             <td><code>{c.usage}</code></td>
-            <td><span class:list={["badge", { secondary: c.who !== "Everyone" }]}>{c.who}</span></td>
-            <td>{c.reply}</td>
+            <td><span class:list={["badge", { secondary: c.who !== "everyone" }]}>{WHO[c.who]}</span></td>
+            <td>{REPLY[c.reply]}</td>
             <td>{c.what}</td>
           </tr>
         ))}

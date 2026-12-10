@@ -1,7 +1,6 @@
 import { commandDocs } from "@disorganizeddotnet/joysticktv-bot-sdk/commands";
 import type { BotDocs } from "@disorganizeddotnet/joysticktv-bot-sdk/types";
 import { commands } from "./commands";
-import { info } from "./info";
 
 /** The bot's front page: what it does, how it works, its commands and overlay. */
 export const docs: BotDocs = {
@@ -12,7 +11,7 @@ export const docs: BotDocs = {
     { title: "Greeted", text: "The bot answers with your greeting and their hello count." },
     { title: "On stream", text: "The overlay shows who has said hi the most." },
   ],
-  commands: commandDocs(info.command, commands),
+  commands: commandDocs(commands),
   overlay: {
     name: "Top greeters overlay",
     size: "about 400 × 300",

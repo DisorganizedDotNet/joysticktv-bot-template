@@ -1,12 +1,11 @@
 import type { Theme } from "../web/src/theme/theme.ts";
 import type { BotInfo } from "@disorganizeddotnet/joysticktv-bot-sdk/types";
 
-// Who the bot is. scripts/new-bot.sh fills in the name, slug, command and emoji; the operator and contact are you (they
+// Who the bot is. scripts/new-bot.sh fills in the name, slug and emoji (and the chat word in commands.ts); the operator and contact are you (they
 // appear on the terms and privacy pages). The rest of this file is yours to write.
 export const info: BotInfo = {
   name: "Example",
   slug: "example",
-  command: "example",
   emoji: "👋",
   operatorName: "Your name",
   contactEmail: "you@example.com",

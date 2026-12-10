@@ -1,6 +1,5 @@
-import { treaty } from "@elysiajs/eden";
-import type { ControlApi, SettingField } from "@disorganizeddotnet/joysticktv-bot-sdk";
-import { CONTROL_PATH, controlHeaders, openControl } from "./theme";
+import type { ControlResult, ControlView, SettingField } from "@disorganizeddotnet/joysticktv-bot-sdk/types";
+import { controlClient, isDeadLink, openControl } from "./theme";
 
 type Child = Node | string | null | undefined | false;
 function h<K extends keyof HTMLElementTagNameMap>(
@@ -18,12 +17,11 @@ function h<K extends keyof HTMLElementTagNameMap>(
 }
 
 export function mountControl(root: HTMLElement) {
-  const command = root.dataset.command ?? "bot";
-  // The secret goes in a header, never in the request URL.
-  const control = () => treaty<ControlApi>(location.origin, controlHeaders()).api.control({ secret: CONTROL_PATH });
-  type View = NonNullable<Awaited<ReturnType<ReturnType<typeof control>["get"]>>["data"]>;
+  const controlCommand = root.dataset.controlCommand ?? "the bot's control command";
+  // The SDK's client: the secret goes in a header, never in the request URL.
+  const control = controlClient();
 
-  let view: View | null = null;
+  let view: ControlView | null = null;
   let resetArmed = false;
   const status = h("p", { class: "status" });
 
@@ -33,16 +31,13 @@ export function mountControl(root: HTMLElement) {
     if (!error && text) setTimeout(() => status.textContent === text && (status.textContent = ""), 2500);
   };
 
-  async function act(p: Promise<{ data: unknown; error: unknown; status: number }>, ok: string) {
+  /** Runs an action; its answer's view (when it has one) redraws the page, and its message is shown. */
+  async function act(p: Promise<ControlResult<unknown>>, ok: string) {
     const r = await p;
-    if (r.error || !r.data) {
-      const v = (r.error as any)?.value;
-      say(typeof v === "object" && v?.error ? v.error : r.status === 429 ? "Slow down a moment." : "That didn't work.", true);
-      return;
-    }
-    if ("channelId" in (r.data as object)) view = r.data as View;
+    if (!r.ok) return say(r.message, true);
+    if (r.data && typeof r.data === "object" && "channelId" in r.data) view = r.data as ControlView;
     render();
-    say(ok);
+    say(r.message ?? ok);
   }
 
   /** Options that each come with a preview page show as cards with it playing live in each, not as a dropdown. */
@@ -129,7 +124,7 @@ export function mountControl(root: HTMLElement) {
       type: "button",
       className: v.paused ? "" : "ghost",
       textContent: v.paused ? "Resume bot" : "Pause bot",
-      onclick: () => act(control().paused.put({ paused: !v.paused }), v.paused ? "Resumed." : "Paused."),
+      onclick: () => act(control.run(v.paused ? "resume" : "pause"), v.paused ? "Resumed." : "Paused."),
     });
     root.append(
       h(
@@ -211,7 +206,7 @@ export function mountControl(root: HTMLElement) {
         if (!el) continue;
         values[f.key] = f.type === "boolean" ? (el as HTMLInputElement).checked : f.type === "number" ? Number(el.value) : el.value;
       }
-      act(control().settings.put({ values }), "Settings saved.");
+      act(control.run("settings.set", { values }), "Settings saved.");
     };
     root.append(form);
 
@@ -225,7 +220,7 @@ export function mountControl(root: HTMLElement) {
     );
     blockForm.onsubmit = (e) => {
       e.preventDefault();
-      if (nameInput.value.trim()) act(control().blocked.post({ username: nameInput.value }), "Blocked.");
+      if (nameInput.value.trim()) act(control.run("block", { username: nameInput.value }), "Blocked.");
     };
     root.append(
       h(
@@ -247,7 +242,7 @@ export function mountControl(root: HTMLElement) {
                     type: "button",
                     className: "ghost",
                     textContent: "Unblock",
-                    onclick: () => act(control().blocked({ username: b.username }).delete(), "Unblocked."),
+                    onclick: () => act(control.run("unblock", { username: b.username }), "Unblocked."),
                   }),
                 ),
               ),
@@ -292,9 +287,9 @@ export function mountControl(root: HTMLElement) {
           setTimeout(() => ((resetArmed = false), render()), 4000);
           return;
         }
-        const r = await control().reset.post();
-        if (r.data) openControl(r.data.secret);
-        else say("Couldn't reset the link.", true);
+        const r = await control.run("access.replace");
+        if (r.ok) openControl((r.data as { secret: string }).secret);
+        else say(r.message, true);
       },
     });
     root.append(
@@ -304,12 +299,12 @@ export function mountControl(root: HTMLElement) {
         h("h3", { textContent: "Control link" }),
         h("p", {
           class: "muted",
-          textContent: `If this link was ever shown on stream or shared with someone who shouldn't have it, reset it. The old link stops working, and !${command} control gives you the new one.`,
+          textContent: `If this link was ever shown on stream or shared with someone who shouldn't have it, reset it. The old link stops working, and ${controlCommand} gives you the new one.`,
         }),
         !v.canWhisper
           ? h("p", {
               class: "muted",
-              textContent: `Note: !${command} control can't whisper you the link until you approve the "Send whispers" permission (Joystick emails you about it, or reinstall from this bot's site).`,
+              textContent: `Note: ${controlCommand} can't whisper you the link until you approve the "Send whispers" permission (Joystick emails you about it, or reinstall from this bot's site).`,
             })
           : null,
         resetBtn,
@@ -318,17 +313,16 @@ export function mountControl(root: HTMLElement) {
   }
 
   const load = async (): Promise<void> => {
-    const r = await control().get();
+    const r = await control.view();
     // Only the bot's own answer means the link is dead; a proxy's 404 while the bot restarts is just a retry.
-    const dead = r.status === 404 && (r.error as any)?.value?.unknownLink === true;
-    if (dead) {
+    if (isDeadLink(r)) {
       root.replaceChildren(
         h("h1", { textContent: "Link not found" }),
-        h("p", { textContent: `This control link doesn't work anymore. Type !${command} control in your chat to get the current one.` }),
+        h("p", { textContent: `This control link doesn't work anymore. Type ${controlCommand} in your chat to get the current one.` }),
       );
       return;
     }
-    if (!r.data) {
+    if (!r.ok || !r.data) {
       root.replaceChildren(h("p", { class: "status error", textContent: "Couldn't load the control page. Trying again…" }));
       setTimeout(load, 5000);
       return;

@@ -10,8 +10,10 @@ interface Props {
   links?: { label: string; path: string; help?: string }[];
   /** A command to try right away, e.g. "!hype test". */
   tryCommand?: string;
+  /** The command that whispers the streamer their control link, e.g. "!hype control". */
+  controlCommand: string;
 }
-const { info, theme, links = [], tryCommand } = Astro.props;
+const { info, theme, links = [], tryCommand, controlCommand } = Astro.props;
 ---
 
 <Layout info={info} theme={theme} title="Installed" noindex>
@@ -22,7 +24,7 @@ const { info, theme, links = [], tryCommand } = Astro.props;
 
     <div class="panel">
       <h3>Your control page</h3>
-      <p class="muted">Pause the bot, block viewers and change settings. Add it to OBS as a custom browser dock (Docks → Custom Browser Docks) or open it in a browser. <strong>Keep it private</strong>: anyone with this link can change the bot for your channel. To get it again later, type <code>!{info.command} control</code> in your chat and the bot whispers it to you.</p>
+      <p class="muted">Pause the bot, block viewers and change settings. Add it to OBS as a custom browser dock (Docks → Custom Browser Docks) or open it in a browser. <strong>Keep it private</strong>: anyone with this link can change the bot for your channel. To get it again later, type <code>{controlCommand}</code> in your chat and the bot whispers it to you.</p>
       <div class="linkbox"><code id="control"></code><button type="button" class="outline" data-copy="control">Copy link</button></div>
     </div>
 
@@ -37,12 +39,12 @@ const { info, theme, links = [], tryCommand } = Astro.props;
 
   <section id="partial" hidden>
     <h1>Installed</h1>
-    <p>Type <code>!{info.command} control</code> in your chat and the bot whispers you your control page link.</p>
+    <p>Type <code>{controlCommand}</code> in your chat and the bot whispers you your control page link.</p>
   </section>
 
   <section id="err" hidden>
     <h1>Couldn't finish installing</h1>
-    <p>If you already approved {info.name}, it's probably installed: type <code>!{info.command} control</code> in your chat and the bot whispers you your control link.</p>
+    <p>If you already approved {info.name}, it's probably installed: type <code>{controlCommand}</code> in your chat and the bot whispers you your control link.</p>
     <p><a class="button" href="/install">Try again</a></p>
   </section>
 </Layout>

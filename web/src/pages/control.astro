@@ -1,9 +1,10 @@
 ---
 // The streamer's control page. The SDK's part (settings, pause, blocked viewers, links, the control link) comes with
 // ControlPage. Anything the bot adds to it (a list of its own things to manage, say) goes inside it as panels,
-// talking to the bot's own control API with the secret from controlSecret()/controlHeaders() in ../theme/theme.
+// running the bot's own control actions with controlClient() from ../theme/theme.
 import ControlPage from "../theme/ControlPage.astro";
+import { CONTROL_COMMAND } from "../../../src/commands";
 import { info, theme } from "../../../src/info";
 ---
 
-<ControlPage info={info} theme={theme} />
+<ControlPage info={info} theme={theme} controlCommand={CONTROL_COMMAND} />
