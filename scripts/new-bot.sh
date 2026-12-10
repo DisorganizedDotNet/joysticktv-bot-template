@@ -28,7 +28,7 @@ replace() { sed -i.bak "$1" "$2" && rm "$2.bak"; }
 replace "s/\"name\": \"joysticktv-bot-example\"/\"name\": \"joysticktv-bot-$slug\"/; s/\"description\": \"Example: /\"description\": \"$name: /" package.json
 replace "s/  name: \"Example\",/  name: \"$name\",/; s/  slug: \"example\",/  slug: \"$slug\",/; s/  emoji: \"👋\",/  emoji: \"$emoji\",/;" src/info.ts
 replace "s/^export const WORD = \"example\";/export const WORD = \"$command\";/" src/commands.ts
-for f in src/bot.ts src/commands.ts src/docs.ts src/info.ts src/settings.ts web/src/pages/installed.astro test/bot.test.ts test/telemetry.test.ts; do
+for f in README.md src/bot.ts src/commands.ts src/docs.ts src/info.ts src/settings.ts web/src/pages/installed.astro test/bot.test.ts test/telemetry.test.ts; do
   replace "s/!example/!$command/g" "$f"
 done
 replace "1s/.*/# $name/" README.md

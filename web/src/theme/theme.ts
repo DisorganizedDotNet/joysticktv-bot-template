@@ -41,8 +41,8 @@ export const controlClient = () => createControlClient({ secret: controlSecret()
  */
 export const isDeadLink = (r: { ok: boolean; code?: string }) => !r.ok && r.code === "not_found";
 
-/** Opens the control page for a (new) secret. */
+/** Opens the control page (the page this runs on, wherever the bot serves it) for a new secret. */
 export const openControl = (secret: string) => {
-  history.replaceState(null, "", `/control#k=${encodeURIComponent(secret)}`);
+  history.replaceState(null, "", `${location.pathname}#k=${encodeURIComponent(secret)}`);
   location.reload();
 };

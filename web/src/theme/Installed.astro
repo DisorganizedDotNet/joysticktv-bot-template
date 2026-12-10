@@ -12,8 +12,10 @@ interface Props {
   tryCommand?: string;
   /** The command that whispers the streamer their control link, e.g. "!hype control". */
   controlCommand: string;
+  /** The control page's path (the bot's `control.web.page`). */
+  controlPage?: string;
 }
-const { info, theme, links = [], tryCommand, controlCommand } = Astro.props;
+const { info, theme, links = [], tryCommand, controlCommand, controlPage = "/control" } = Astro.props;
 ---
 
 <Layout info={info} theme={theme} title="Installed" noindex>
@@ -25,7 +27,7 @@ const { info, theme, links = [], tryCommand, controlCommand } = Astro.props;
     <div class="panel">
       <h3>Your control page</h3>
       <p class="muted">Pause the bot, block viewers and change settings. Add it to OBS as a custom browser dock (Docks → Custom Browser Docks) or open it in a browser. <strong>Keep it private</strong>: anyone with this link can change the bot for your channel. To get it again later, type <code>{controlCommand}</code> in your chat and the bot whispers it to you.</p>
-      <div class="linkbox"><code id="control"></code><button type="button" class="outline" data-copy="control">Copy link</button></div>
+      <div class="linkbox"><code id="control" data-page={controlPage}></code><button type="button" class="outline" data-copy="control">Copy link</button></div>
     </div>
 
     {links.map((l, i) => (
@@ -57,7 +59,8 @@ const { info, theme, links = [], tryCommand, controlCommand } = Astro.props;
 
   if (hash.get("error")) show("err");
   else if (channel && secret) {
-    document.getElementById("control")!.textContent = `${location.origin}/control#k=${encodeURIComponent(secret)}`;
+    const control = document.getElementById("control")!;
+    control.textContent = `${location.origin}${control.dataset.page}#k=${encodeURIComponent(secret)}`;
     document.querySelectorAll<HTMLElement>("[data-path]").forEach((el) => {
       el.textContent = location.origin + el.dataset.path!.replaceAll("{channel}", encodeURIComponent(channel));
     });

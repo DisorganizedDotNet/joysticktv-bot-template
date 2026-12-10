@@ -204,7 +204,8 @@ export function mountControl(root: HTMLElement) {
       for (const f of v.fields) {
         const el = form.elements.namedItem(f.key) as HTMLInputElement | HTMLSelectElement | null;
         if (!el) continue;
-        values[f.key] = f.type === "boolean" ? (el as HTMLInputElement).checked : f.type === "number" ? Number(el.value) : el.value;
+        // An emptied number field is sent as it is (the bot answers "enter a number"), not as 0.
+        values[f.key] = f.type === "boolean" ? (el as HTMLInputElement).checked : f.type === "number" && el.value.trim() !== "" ? Number(el.value) : el.value;
       }
       act(control.run("settings.set", { values }), "Settings saved.");
     };

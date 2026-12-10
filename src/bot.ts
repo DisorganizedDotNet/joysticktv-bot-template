@@ -1,8 +1,8 @@
 import { asUsername, createBot, type BotOptions, type Runtime } from "@disorganizeddotnet/joysticktv-bot-sdk";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, notInArray, sql } from "drizzle-orm";
 import type { BunSQLiteDatabase } from "drizzle-orm/bun-sqlite";
 import { Elysia, t } from "elysia";
-import { commands, WORD } from "./commands";
+import { commands, CONTROL_PAGE, WORD } from "./commands";
 import { info } from "./info";
 import { OVERLAY_LINK_HELP, OVERLAY_SIZE } from "./overlay";
 import { hellos, schema } from "./schema";
@@ -47,16 +47,19 @@ export function makeBot(opts: BotOptions = {}) {
       .get()!.count;
   }
 
-  /** The top greeters the bot may name (blocked viewers are left out), most hellos first. */
+  /**
+   * The top greeters the bot may name (blocked viewers are left out), most hellos first. One query, whatever the
+   * channel's size: the overlay asks for this every two seconds.
+   */
   function top(channel: string, limit: number) {
+    const blocked = rt.store.blocks.list(channel).map((b) => b.username.toLowerCase());
     return db
-      .select({ username: hellos.username, name: hellos.name, count: hellos.count })
+      .select({ name: hellos.name, count: hellos.count })
       .from(hellos)
-      .where(eq(hellos.channelId, channel))
+      .where(and(eq(hellos.channelId, channel), blocked.length ? notInArray(hellos.username, blocked) : undefined))
       .orderBy(desc(hellos.count), hellos.username)
+      .limit(limit)
       .all()
-      .filter((h) => !rt.store.blocks.has(channel, h.username))
-      .slice(0, limit)
       .map((h) => ({ username: shownName(h.name), count: h.count }));
   }
 
@@ -112,7 +115,7 @@ export function makeBot(opts: BotOptions = {}) {
       // How the streamer reaches the bot: the control page (web/src/pages/control.astro, over the web API) and chat
       // (`!example pause`, `!example set thankTips off`). Add the bot's own actions under `actions` (see the SDK's
       // docs/control.md); a Discord bot can use the same web API or, in this process, bot.rt.control.run.
-      control: { web: true, chat: { trigger: `!${WORD}` } },
+      control: { web: { page: CONTROL_PAGE }, chat: { trigger: `!${WORD}` } },
       // Every error the SDK catches, already logged (and recorded on its trace when telemetry is on). Send it to an
       // error tracker here if you use one.
       onError: () => {},
@@ -121,7 +124,10 @@ export function makeBot(opts: BotOptions = {}) {
       about: () => "Say hi with !example hi and see who has said it most with !example board.",
       overlayUrl,
       overlaySize: OVERLAY_SIZE,
-      // Behind a reverse proxy or CDN, give `clientIp` (see the SDK) so the rate limit counts visitors, not the proxy.
+      // Behind a reverse proxy or CDN, give `clientIp` (see the SDK) so the rate limit counts visitors, not the proxy:
+      // without it every visitor shares the proxy's one budget, and a handful of open overlays use it up.
+      // A bot that reads what viewers type after `!tip <amount>` sets `typedTipMessages: true` (Joystick's tip event
+      // doesn't carry that text; the SDK pairs it from the viewer's chat line).
       onTip: (ctx, tip) => {
         if (!ctx.settings.thankTips) return;
         ctx.say(`👋 Thank you ${tip.blocked ? "for the tip" : shownName(tip.username)}! (${fmt(tip.amount)} tokens)`);
