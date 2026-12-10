@@ -1,0 +1,61 @@
+---
+// OBS Browser Source (about 400 x 300, transparent): the top greeters, refreshed every two seconds. It reads the
+// public board API and nothing else, so it never shows more than the stream already does.
+---
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Top greeters</title>
+<style is:global>
+  :root { --color: #4cc2ff; }
+  html, body { margin: 0; background: transparent; overflow: hidden; }
+  body { width: 400px; padding: 10px; box-sizing: border-box; font: 600 16px/1.3 system-ui, sans-serif; color: #fff; }
+  [hidden] { display: none !important; }
+  h1 { margin: 0 0 8px; font-size: 18px; color: var(--color); text-shadow: 0 2px 6px #000a; }
+  ol { margin: 0; padding: 0; list-style: none; }
+  li { display: flex; justify-content: space-between; margin: 0 0 6px; padding: 8px 12px; border-radius: 8px;
+       background: #000000b3; box-shadow: inset 4px 0 0 var(--color); }
+  li span:last-child { color: var(--color); }
+</style>
+</head>
+<body>
+  <div id="board" hidden>
+    <h1>👋 Top greeters</h1>
+    <ol id="list"></ol>
+  </div>
+
+<script>
+  import { reloadOnUpdate } from "../theme/reload";
+  reloadOnUpdate();
+  import { treaty } from "@elysiajs/eden";
+  import type { BoardApi } from "../../../src/bot";
+
+  const channel = new URLSearchParams(location.search).get("channel") ?? undefined;
+  const client = treaty<BoardApi>(location.origin);
+
+  function row(username: string, count: number) {
+    const li = document.createElement("li");
+    const name = document.createElement("span");
+    name.textContent = username; // text, never HTML: names come from viewers
+    const n = document.createElement("span");
+    n.textContent = count.toLocaleString("en-US");
+    li.append(name, n);
+    return li;
+  }
+
+  async function tick() {
+    const { data } = await client.api.board.get({ query: channel ? { channel } : {} });
+    if (!data) return;
+    // The colour is "#rrggbb" (the SDK refuses anything else); checked again here before it goes into CSS.
+    if (data.color && /^#[0-9a-f]{6}$/i.test(data.color)) document.documentElement.style.setProperty("--color", data.color);
+    document.getElementById("list")!.replaceChildren(...data.top.map((h) => row(h.username, h.count)));
+    document.getElementById("board")!.hidden = data.top.length === 0;
+  }
+
+  tick();
+  setInterval(() => tick().catch(() => {}), 2000);
+</script>
+</body>
+</html>

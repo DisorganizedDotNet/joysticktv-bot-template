@@ -1,0 +1,30 @@
+{
+  "name": "joysticktv-bot-example",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Example: a Joystick.tv bot built on the SDK.",
+  "scripts": {
+    "start": "bun run src/index.ts",
+    "dev": "ENABLE_TEST_ROUTES=true bun --watch src/index.ts & astro dev --root web; kill %1",
+    "build": "astro build --root web",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit -p .",
+    "db:generate": "drizzle-kit generate",
+    "checks": "scripts/checks.sh"
+  },
+  "dependencies": {
+    "@disorganizeddotnet/joysticktv-bot-sdk": "0.1.2",
+    "@openfeature/server-sdk": "1.23.0",
+    "@opentelemetry/api": "1.10.0",
+    "drizzle-orm": "0.45.4",
+    "elysia": "1.4.32"
+  },
+  "devDependencies": {
+    "@elysiajs/eden": "1.4.9",
+    "@types/bun": "1.4.5",
+    "astro": "7.4.14",
+    "drizzle-kit": "0.31.11",
+    "typescript": "^7.0.2"
+  }
+}

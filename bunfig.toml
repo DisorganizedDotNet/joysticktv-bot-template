@@ -1,0 +1,4 @@
+# The SDK is on GitHub Packages, which wants a token for every install (one that can read packages).
+# On your own machine:  GITHUB_PACKAGES_TOKEN=$(gh auth token) bun install
+[install.scopes]
+"@disorganizeddotnet" = { token = "$GITHUB_PACKAGES_TOKEN", url = "https://npm.pkg.github.com/" }

@@ -1,0 +1,12 @@
+---
+import Layout from "../theme/Layout.astro";
+import { info, theme } from "../../../src/info";
+---
+<Layout info={info} theme={theme} title="Not found">
+  <h1 class="nf">Not here</h1>
+  <p>There's no page here. <a href="/">Back to the start</a>.</p>
+</Layout>
+
+<style>
+  .nf { font-size: 40px; font-weight: 800; margin-top: 24px; }
+</style>

@@ -1,0 +1,13 @@
+.git
+.github
+**/node_modules
+**/dist
+**/.astro
+**/*.sqlite
+**/*.sqlite-*
+**/.env
+**/.env.*
+!**/.env.example
+scripts
+test
+*.md

@@ -1,0 +1,127 @@
+import { asUsername, createBot, type BotOptions, type Runtime } from "@disorganizeddotnet/joysticktv-bot-sdk";
+import { and, desc, eq, sql } from "drizzle-orm";
+import type { BunSQLiteDatabase } from "drizzle-orm/bun-sqlite";
+import { Elysia, t } from "elysia";
+import { commands } from "./commands";
+import { info } from "./info";
+import { OVERLAY_LINK_HELP, OVERLAY_SIZE } from "./overlay";
+import { hellos, schema } from "./schema";
+import { settings } from "./settings";
+
+// Paths next to this file, whatever the folder is called (a URL's pathname would turn a space into "%20").
+const MIGRATIONS = `${import.meta.dir}/../drizzle`;
+const WEB_DIST = `${import.meta.dir}/../web/dist`;
+
+const fmt = (n: number) => n.toLocaleString("en-US");
+/** The name the bot shows for a viewer: only username-shaped names are ever repeated. The raw name is still stored. */
+export const shownName = (username: string) => asUsername(username) ?? "A viewer";
+
+/** What the overlay draws. `channel` is null when there's no such install (the overlay then shows nothing). */
+export type BoardState = { channel: string | null; top: { username: string; count: number }[]; color: string | null };
+
+/** The overlay's API, typed for its Eden client. Public: it must never return anything the stream doesn't show. */
+export const boardRoutes = (get: (channel: string | undefined) => BoardState) =>
+  new Elysia().get(
+    "/api/board",
+    ({ query, set }) => {
+      set.headers["cache-control"] = "no-store";
+      return get(query.channel);
+    },
+    { query: t.Object({ channel: t.Optional(t.String({ maxLength: 128 })) }) },
+  );
+export type BoardApi = ReturnType<typeof boardRoutes>;
+
+export function makeBot(opts: BotOptions = {}) {
+  let rt!: Runtime<typeof settings>;
+  let db!: BunSQLiteDatabase<Record<string, unknown>>;
+
+  /** Adds one hello and returns the viewer's new count. */
+  function addHello(channel: string, username: string): number {
+    const key = username.toLowerCase();
+    return db
+      .insert(hellos)
+      .values({ channelId: channel, username: key, name: username, count: 1, lastAt: rt.clock.now() })
+      .onConflictDoUpdate({ target: [hellos.channelId, hellos.username], set: { count: sql`${hellos.count} + 1`, name: username, lastAt: rt.clock.now() } })
+      .returning({ count: hellos.count })
+      .get()!.count;
+  }
+
+  /** The top greeters the bot may name (blocked viewers are left out), most hellos first. */
+  function top(channel: string, limit: number) {
+    return db
+      .select({ username: hellos.username, name: hellos.name, count: hellos.count })
+      .from(hellos)
+      .where(eq(hellos.channelId, channel))
+      .orderBy(desc(hellos.count), hellos.username)
+      .all()
+      .filter((h) => !rt.store.blocks.has(channel, h.username))
+      .slice(0, limit)
+      .map((h) => ({ username: shownName(h.name), count: h.count }));
+  }
+
+  function board(channel: string | null): BoardState {
+    // No channel, or the streamer removed the bot: the overlay shows nothing (the data stays, for a reinstall).
+    if (!channel || !rt.store.installs.byChannel(channel)) return { channel: null, top: [], color: null };
+    const s = rt.settingsFor(channel);
+    return { channel, top: top(channel, s.overlayRows), color: s.overlayColor };
+  }
+
+  const overlayUrl = (channel: string) => `${rt.config.publicUrl}/overlay?channel=${encodeURIComponent(channel)}`;
+
+  const bot = createBot(
+    {
+      info,
+      scopes: ["chat:read", "chat:write", "stream:read", "chat:whisper:write"],
+      schema,
+      migrationsFolder: MIGRATIONS,
+      webDist: WEB_DIST,
+      settings,
+      commands,
+      handlers: {
+        hi: (ctx) => {
+          const count = addHello(ctx.channelId, ctx.user.username);
+          // The greeting is the streamer's own text; only the viewer's name is untrusted, and shownName vets it.
+          ctx.reply(ctx.settings.greeting.replaceAll("{user}", shownName(ctx.user.username)).replaceAll("{count}", fmt(count)));
+        },
+        status: (ctx) => {
+          const mine = db
+            .select({ count: hellos.count })
+            .from(hellos)
+            .where(and(eq(hellos.channelId, ctx.channelId), eq(hellos.username, ctx.user.username.toLowerCase())))
+            .get();
+          const lead = top(ctx.channelId, 1)[0];
+          ctx.reply(
+            `👋 You've said hi ${fmt(mine?.count ?? 0)} ${mine?.count === 1 ? "time" : "times"}.` +
+              (lead ? ` Top greeter: ${lead.username} (${fmt(lead.count)}).` : " Say it with !example hi"),
+          );
+        },
+        board: (ctx) => {
+          const list = top(ctx.channelId, 3);
+          if (!list.length) return ctx.reply("👋 Nobody has said hi yet. Be the first: !example hi");
+          ctx.reply(`👋 Top greeters: ${list.map((h, i) => `${i + 1}. ${h.username} (${fmt(h.count)})`).join(" · ")}`);
+        },
+        reset: (ctx) => {
+          db.delete(hellos).where(eq(hellos.channelId, ctx.channelId)).run();
+          ctx.reply("👋 Hello counts cleared.");
+        },
+      },
+      about: () => "Say hi with !example hi and see who has said it most with !example board.",
+      overlayUrl,
+      overlaySize: OVERLAY_SIZE,
+      // Behind a reverse proxy or CDN, give `clientIp` (see the SDK) so the rate limit counts visitors, not the proxy.
+      onTip: (ctx, tip) => {
+        if (!ctx.settings.thankTips) return;
+        ctx.say(`👋 Thank you ${tip.blocked ? "for the tip" : shownName(tip.username)}! (${fmt(tip.amount)} tokens)`);
+      },
+      routes: (): BoardApi => boardRoutes((channel) => board(channel || null)),
+      links: (channel) => [{ label: "Top greeters overlay", url: overlayUrl(channel), help: OVERLAY_LINK_HELP }],
+    },
+    opts,
+  );
+  rt = bot.rt;
+  db = bot.db;
+
+  return Object.assign(bot, { board });
+}
+
+export type Bot = ReturnType<typeof makeBot>;
