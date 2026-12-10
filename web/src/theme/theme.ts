@@ -1,4 +1,5 @@
 import type { IconName } from "./icons";
+import { createControlClient } from "@disorganizeddotnet/joysticktv-bot-sdk/control-client";
 
 /**
  * A bot's own look. Its site, control and legal pages use the shared theme (theme.css) and take only
@@ -27,26 +28,18 @@ export type { IconName };
 
 /**
  * The control page's secret. It lives in the address fragment (/control#k=<secret>), which browsers never send to
- * the server, so it can't end up in access logs. An old /control/<secret> link is moved into the fragment.
+ * the server, so it can't end up in access logs.
  */
-export const controlSecret = () => {
-  const fromHash = new URLSearchParams(location.hash.slice(1)).get("k");
-  if (fromHash) return fromHash;
-  const legacy = decodeURIComponent(location.pathname.split("/").filter(Boolean)[1] ?? "");
-  if (legacy) history.replaceState(null, "", `/control#k=${encodeURIComponent(legacy)}`);
-  return legacy;
-};
+export const controlSecret = () => new URLSearchParams(location.hash.slice(1)).get("k") ?? "";
 
-/** Control API calls put CONTROL_PATH in the URL and send the secret in this header (Eden treaty options). */
-export const CONTROL_PATH = "~";
-export const controlHeaders = () => ({ headers: { "x-control-secret": controlSecret() } });
+/** The bot's control API for this page's channel: the SDK's typed client, with the secret from the fragment. */
+export const controlClient = () => createControlClient({ secret: controlSecret() });
 /**
- * True only when the bot itself said this control link is dead (its JSON 404 with `unknownLink`). Any other failure
- * (a proxy 404 while the bot restarts, a 502, a network blip) is temporary: say "couldn't load", keep polling, and
- * clear the message once a load works.
+ * True only when the bot itself said this control link is dead (its JSON answer `not_found`). Any other failure (a
+ * proxy's 404 while the bot restarts, a 502, a network blip) is temporary: say "couldn't load", keep polling, and clear
+ * the message once a load works.
  */
-export const isDeadLink = (res: { status: number; error?: unknown }) =>
-  res.status === 404 && (res.error as { value?: { unknownLink?: boolean } } | null)?.value?.unknownLink === true;
+export const isDeadLink = (r: { ok: boolean; code?: string }) => !r.ok && r.code === "not_found";
 
 /** Opens the control page for a (new) secret. */
 export const openControl = (secret: string) => {

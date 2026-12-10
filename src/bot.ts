@@ -2,7 +2,7 @@ import { asUsername, createBot, type BotOptions, type Runtime } from "@disorgani
 import { and, desc, eq, sql } from "drizzle-orm";
 import type { BunSQLiteDatabase } from "drizzle-orm/bun-sqlite";
 import { Elysia, t } from "elysia";
-import { commands } from "./commands";
+import { commands, WORD } from "./commands";
 import { info } from "./info";
 import { OVERLAY_LINK_HELP, OVERLAY_SIZE } from "./overlay";
 import { hellos, schema } from "./schema";
@@ -105,7 +105,14 @@ export function makeBot(opts: BotOptions = {}) {
           db.delete(hellos).where(eq(hellos.channelId, ctx.channelId)).run();
           ctx.reply("👋 Hello counts cleared.");
         },
+        help: (ctx) => ctx.help(),
+        overlay: (ctx) => ctx.sendOverlayLink(),
+        control: (ctx) => ctx.sendControlLink(),
       },
+      // How the streamer reaches the bot: the control page (web/src/pages/control.astro, over the web API) and chat
+      // (`!example pause`, `!example set thankTips off`). Add the bot's own actions under `actions` (see the SDK's
+      // docs/control.md); a Discord bot can use the same web API or, in this process, bot.rt.control.run.
+      control: { web: true, chat: { trigger: `!${WORD}` } },
       // Every error the SDK catches, already logged (and recorded on its trace when telemetry is on). Send it to an
       // error tracker here if you use one.
       onError: () => {},
