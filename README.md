@@ -118,6 +118,15 @@ Everything is off until you point it somewhere, and nothing here is tied to one 
 - **Tips.** A tip handler that doesn't return a promise runs in one transaction with the SDK's own bookkeeping: if any
   part fails, nothing is kept or said and the tip is run again, and a tip Joystick delivers twice is handled once.
   Keep tip handlers synchronous unless they must wait on something.
+- **What the SDK already keeps.** Ask it rather than keeping your own copy or reading its tables (the only part of
+  `rt.store` a bot reads is `rt.store.blocks`):
+  - streams: `onStreamStart` and `onStreamEnd`, and `rt.streams`. A stream back within 15 minutes resumes with the
+    same number, so compare numbers to tell a resumed stream from a new one.
+  - who is watching: `rt.presence.here` and `rt.presence.of`.
+  - the channel's owner: `rt.streamerName` and `rt.isStreamer`.
+  - installs and permissions: `rt.isInstalled`, `rt.installedChannels()`, `rt.grantedScopes(channel)` and
+    `rt.canWhisper`.
+  - tips not handled yet: `rt.tipsWaiting(channel)`.
 - **Names.** Only show viewers' names through `asUsername` (the example's `shownName`), and leave out viewers the
   streamer blocked (`rt.store.blocks`).
 - **Behind a proxy.** Give the bot a `clientIp` function so its rate limits count visitors, not the proxy: without
