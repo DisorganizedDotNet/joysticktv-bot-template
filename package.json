@@ -15,7 +15,7 @@
     "checks": "scripts/checks.sh"
   },
   "dependencies": {
-    "@disorganizeddotnet/joysticktv-bot-sdk": "0.2.7",
+    "@disorganizeddotnet/joysticktv-bot-sdk": "0.3.0",
     "@openfeature/server-sdk": "1.23.0",
     "@opentelemetry/api": "1.10.0",
     "@opentelemetry/context-async-hooks": "3.1.2",
