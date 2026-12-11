@@ -34,7 +34,7 @@ async function run(env: Record<string, string>) {
 test("with an endpoint set, traces and metrics reach it, named after the bot", async () => {
   const out = await run({ OTEL_EXPORTER_OTLP_ENDPOINT: `http://127.0.0.1:${receiver.port}`, OTEL_SERVICE_NAME: "" });
   expect(out).toContain("on=true");
-  expect(out).toContain('"event":"telemetry.on"');
+  expect(out).toContain('"event":"telemetry.started"');
   const paths = received.map((r) => r.path);
   expect(paths).toContain("/v1/metrics");
   expect(paths).toContain("/v1/traces");
