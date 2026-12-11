@@ -65,7 +65,7 @@ export function makeBot(opts: BotOptions = {}) {
 
   function board(channel: string | null): BoardState {
     // No channel, or the streamer removed the bot: the overlay shows nothing (the data stays, for a reinstall).
-    if (!channel || !rt.store.installs.byChannel(channel)) return { channel: null, top: [], color: null };
+    if (!channel || !rt.isInstalled(channel)) return { channel: null, top: [], color: null };
     const s = rt.settingsFor(channel);
     return { channel, top: top(channel, s.overlayRows), color: s.overlayColor };
   }
