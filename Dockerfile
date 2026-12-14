@@ -30,7 +30,7 @@ RUN rm -rf node_modules/.bun/typescript@* node_modules/.bun/@typescript+* node_m
 # packages to patch, and nothing for an intruder to work with. It is rebuilt as fixes come out; the free tier only has
 # the `latest` tag, so it is pinned by digest here and Dependabot proposes each new one.
 # It runs as that image's unprivileged user (65532). /data is the only thing it may write (the SQLite file).
-FROM cgr.dev/chainguard/glibc-dynamic:latest@sha256:4f076ea9e26eb05353ab8aa0af7c43f0f6086152a52dc30b212dbdd7147565c3
+FROM cgr.dev/chainguard/glibc-dynamic:latest@sha256:a6de5304f0918018c49bb04bc21f39e6ca8495b5dca2db3a4afe2ae85b466763
 ARG GIT_COMMIT=unknown
 LABEL org.opencontainers.image.revision=${GIT_COMMIT}
 COPY --from=base /usr/local/bin/bun /usr/local/bin/bun
