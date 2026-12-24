@@ -15,22 +15,22 @@
     "checks": "scripts/checks.sh"
   },
   "dependencies": {
-    "@disorganizeddotnet/joysticktv-bot-sdk": "0.8.0",
+    "@disorganizeddotnet/joysticktv-bot-sdk": "0.8.2",
     "@openfeature/server-sdk": "1.23.0",
     "@opentelemetry/api": "1.10.0",
-    "@opentelemetry/context-async-hooks": "3.1.2",
-    "@opentelemetry/exporter-metrics-otlp-http": "0.302.0",
-    "@opentelemetry/exporter-trace-otlp-http": "0.302.0",
-    "@opentelemetry/resources": "3.1.2",
-    "@opentelemetry/sdk-metrics": "3.1.2",
-    "@opentelemetry/sdk-trace": "3.1.2",
+    "@opentelemetry/context-async-hooks": "3.2.0",
+    "@opentelemetry/exporter-metrics-otlp-http": "0.303.0",
+    "@opentelemetry/exporter-trace-otlp-http": "0.303.0",
+    "@opentelemetry/resources": "3.2.0",
+    "@opentelemetry/sdk-metrics": "3.2.0",
+    "@opentelemetry/sdk-trace": "3.2.0",
     "drizzle-orm": "0.45.4",
     "elysia": "1.4.32"
   },
   "devDependencies": {
     "@elysiajs/eden": "1.4.9",
     "@types/bun": "1.4.5",
-    "astro": "7.4.14",
+    "astro": "7.5.2",
     "drizzle-kit": "0.31.11",
     "typescript": "7.0.2"
   }
